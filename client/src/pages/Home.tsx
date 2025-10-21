@@ -83,6 +83,13 @@ const GOALS: Goal[] = [
   },
 ];
 
+const RECURRING_EXPENSES = [
+  { name: "Rent/Room", cost: 400 },
+  { name: "Groceries", cost: 80 },
+  { name: "Phone Bill", cost: 35 },
+  { name: "Transportation", cost: 45 },
+];
+
 const DECISIONS: Decision[] = [
   {
     title: "Limited Edition Sneakers",
@@ -123,16 +130,226 @@ const DECISIONS: Decision[] = [
     benefit: 100,
     type: "opportunity",
   },
+  {
+    title: "Friend's Birthday Gift",
+    description: "Your best friend's birthday is coming up. You want to get them something nice.",
+    cost: 35,
+    emotionLevel: "medium",
+    type: "temptation",
+  },
+  {
+    title: "Broken Phone Screen",
+    description: "You dropped your phone and the screen cracked. It's getting worse.",
+    cost: 120,
+    type: "expense",
+  },
+  {
+    title: "Fast Food Craving",
+    description: "You're tired of cooking. A burger and fries sound perfect right now.",
+    cost: 12,
+    emotionLevel: "low",
+    type: "temptation",
+  },
+  {
+    title: "Streaming Subscription",
+    description: "New shows you want to watch just dropped on a streaming service.",
+    cost: 15,
+    emotionLevel: "medium",
+    type: "temptation",
+  },
+  {
+    title: "Medical Co-Pay",
+    description: "You need to see a doctor for a health issue. The co-pay is required.",
+    cost: 40,
+    type: "expense",
+  },
+  {
+    title: "Tutoring Opportunity",
+    description: "You can tutor a younger student in your best subject after school.",
+    benefit: 60,
+    type: "opportunity",
+  },
+  {
+    title: "Concert Tickets",
+    description: "Your favorite artist is coming to town! This is a once-in-a-lifetime chance.",
+    cost: 85,
+    emotionLevel: "high",
+    type: "temptation",
+  },
+  {
+    title: "Bike Tire Puncture",
+    description: "Your bike has a flat tire and you need it for transportation.",
+    cost: 25,
+    type: "expense",
+  },
+  {
+    title: "Online Shopping Deal",
+    description: "That thing you've been eyeing is 40% off today only!",
+    cost: 45,
+    emotionLevel: "high",
+    type: "temptation",
+  },
+  {
+    title: "Pet Sitting Job",
+    description: "Your neighbor is going on vacation and needs someone to watch their dog.",
+    benefit: 75,
+    type: "opportunity",
+  },
+  {
+    title: "Laptop Charger Broke",
+    description: "Your laptop charger stopped working. You need it for school/work.",
+    cost: 35,
+    type: "expense",
+  },
+  {
+    title: "Weekend Movie Night",
+    description: "Friends are going to the movies and getting dinner. Join them?",
+    cost: 30,
+    emotionLevel: "medium",
+    type: "temptation",
+  },
+  {
+    title: "Parking Ticket",
+    description: "You got a parking ticket. Ignoring it will add late fees.",
+    cost: 50,
+    type: "expense",
+  },
+  {
+    title: "Deliver Food App",
+    description: "You can deliver food in your free time with a delivery app.",
+    benefit: 90,
+    type: "opportunity",
+  },
+  {
+    title: "New Clothes",
+    description: "The mall is having a sale. You could use some new outfits...",
+    cost: 75,
+    emotionLevel: "medium",
+    type: "temptation",
+  },
+  {
+    title: "School Supplies",
+    description: "You need new notebooks and materials for classes.",
+    cost: 30,
+    type: "expense",
+  },
+  {
+    title: "Gym Membership",
+    description: "Special offer: first month at the gym for a discounted rate!",
+    cost: 25,
+    emotionLevel: "low",
+    type: "temptation",
+  },
+  {
+    title: "Water Bill Increase",
+    description: "The water bill is higher this month due to a leak that was fixed.",
+    cost: 35,
+    type: "expense",
+  },
+  {
+    title: "Sell Old Electronics",
+    description: "You have old electronics you don't use. Someone wants to buy them!",
+    benefit: 65,
+    type: "opportunity",
+  },
+  {
+    title: "Impulse Snack Run",
+    description: "You're at the store and see your favorite snacks on display.",
+    cost: 8,
+    emotionLevel: "low",
+    type: "temptation",
+  },
+  {
+    title: "Lost Your Keys",
+    description: "You lost your keys and need to get new ones made.",
+    cost: 20,
+    type: "expense",
+  },
+  {
+    title: "Friend Owes You Money",
+    description: "A friend finally paid back that money they borrowed!",
+    benefit: 40,
+    type: "opportunity",
+  },
+  {
+    title: "Subscription You Forgot About",
+    description: "You're still paying for a subscription you barely use. Cancel it?",
+    cost: 10,
+    type: "expense",
+  },
+  {
+    title: "Hair Cut/Styling",
+    description: "Your hair is getting long. Time for a fresh cut?",
+    cost: 35,
+    emotionLevel: "low",
+    type: "temptation",
+  },
+  {
+    title: "Books for Class",
+    description: "Required textbooks for next semester just went on sale.",
+    cost: 95,
+    type: "expense",
+  },
+  {
+    title: "Photography Gig",
+    description: "Someone needs photos taken for an event. You have a decent camera!",
+    benefit: 120,
+    type: "opportunity",
+  },
+  {
+    title: "Energy Drink Habit",
+    description: "You're tired and the energy drink cooler is calling your name.",
+    cost: 5,
+    emotionLevel: "low",
+    type: "temptation",
+  },
+  {
+    title: "Overdue Library Fees",
+    description: "You forgot to return library books. The fees are adding up.",
+    cost: 15,
+    type: "expense",
+  },
+  {
+    title: "House/Yard Work for Relative",
+    description: "A relative will pay you to help clean out their garage.",
+    benefit: 55,
+    type: "opportunity",
+  },
+  {
+    title: "Premium App Features",
+    description: "That app you use daily is offering premium features for a monthly fee.",
+    cost: 12,
+    emotionLevel: "medium",
+    type: "temptation",
+  },
+  {
+    title: "Winter Coat Needed",
+    description: "It's getting cold and your old coat is worn out.",
+    cost: 80,
+    type: "expense",
+  },
+  {
+    title: "Flat Tire",
+    description: "You got a flat tire. It needs to be patched or replaced.",
+    cost: 65,
+    type: "expense",
+  },
+  {
+    title: "Birthday Money!",
+    description: "It's your birthday and relatives sent you some cash!",
+    benefit: 85,
+    type: "opportunity",
+  },
 ];
 
 export default function Home() {
   const [darkMode, setDarkMode] = useState(false);
   const [phase, setPhase] = useState<GamePhase>("intro");
   const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
-  const [balance, setBalance] = useState(500);
+  const [balance, setBalance] = useState(100);
   const [savings, setSavings] = useState(0);
   const [week, setWeek] = useState(1);
-  const [totalEarned, setTotalEarned] = useState(500);
+  const [totalEarned, setTotalEarned] = useState(100);
   const [totalSpent, setTotalSpent] = useState(0);
   const [goodDecisions, setGoodDecisions] = useState(0);
   const [poorDecisions, setPoorDecisions] = useState(0);
@@ -143,7 +360,7 @@ export default function Home() {
   const [showInvestment, setShowInvestment] = useState(false);
 
   const TOTAL_WEEKS = 12;
-  const WEEKLY_INCOME = 200;
+  const WEEKLY_INCOME = 600;
 
   const toggleDarkMode = () => {
     setDarkMode(!darkMode);
@@ -171,21 +388,27 @@ export default function Home() {
       return;
     }
 
-    setBalance((prev) => prev + WEEKLY_INCOME);
+    const totalRecurringExpenses = RECURRING_EXPENSES.reduce((sum, exp) => sum + exp.cost, 0);
+    const netIncome = WEEKLY_INCOME - totalRecurringExpenses;
+    
+    setBalance((prev) => prev + netIncome);
     setTotalEarned((prev) => prev + WEEKLY_INCOME);
-    setBalanceChange(WEEKLY_INCOME);
-    setEmotion("happy");
-    setEmotionMessage(`You earned $${WEEKLY_INCOME} this week!`);
+    setTotalSpent((prev) => prev + totalRecurringExpenses);
+    setBalanceChange(netIncome);
+    setEmotion("neutral");
+    setEmotionMessage(`Earned $${WEEKLY_INCOME}, paid $${totalRecurringExpenses} in bills. Net: $${netIncome}`);
 
     setTimeout(() => {
       setBalanceChange(undefined);
-      if (Math.random() > 0.3) {
+      if (Math.random() > 0.15) {
         presentDecision();
-      } else if (week % 3 === 0) {
+      } else if (week % 4 === 0 && balance > 150) {
         setShowInvestment(true);
         setPhase("investment");
+      } else {
+        setPhase("playing");
       }
-    }, 1500);
+    }, 2000);
 
     setWeek((prev) => prev + 1);
   };
@@ -290,10 +513,10 @@ export default function Home() {
   const playAgain = () => {
     setPhase("intro");
     setSelectedGoal(null);
-    setBalance(500);
+    setBalance(100);
     setSavings(0);
     setWeek(1);
-    setTotalEarned(500);
+    setTotalEarned(100);
     setTotalSpent(0);
     setGoodDecisions(0);
     setPoorDecisions(0);
@@ -356,8 +579,9 @@ export default function Home() {
                 </h2>
                 <p className="text-muted-foreground mb-6">
                   Learn to budget, save, and invest while working toward your
-                  dreams. Make smart choices, handle unexpected events, and see
-                  how your decisions shape your financial journey!
+                  dreams. You'll earn $600/week, but after paying for rent, food,
+                  phone, and transportation, you only have $40 left. Can you handle
+                  unexpected expenses and resist temptations to reach your goal?
                 </p>
                 <div className="space-y-3 text-left max-w-md mx-auto mb-6">
                   <div className="flex items-start gap-3">
