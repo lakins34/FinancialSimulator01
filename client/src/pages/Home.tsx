@@ -9,6 +9,7 @@ import EmotionIndicator from "@/components/EmotionIndicator";
 import GameStats from "@/components/GameStats";
 import InvestmentOption from "@/components/InvestmentOption";
 import GameSummary from "@/components/GameSummary";
+import WellbeingMeters from "@/components/WellbeingMeters";
 import { Play, ChevronRight, Sun, Moon } from "lucide-react";
 
 import travelGoal from "@assets/generated_images/Travel_goal_pixel_art_87400cb0.png";
@@ -36,6 +37,9 @@ interface Decision {
   benefit?: number;
   emotionLevel?: "low" | "medium" | "high";
   type: "temptation" | "opportunity" | "expense" | "earning";
+  happinessChange?: number;
+  skillChange?: number;
+  futureConsequence?: string;
 }
 
 const GOALS: Goal[] = [
@@ -97,25 +101,30 @@ const DECISIONS: Decision[] = [
     cost: 120,
     emotionLevel: "high",
     type: "temptation",
+    happinessChange: 8,
   },
   {
     title: "Coffee Date",
-    description: "Friends are going out for coffee. It's only $6, but it adds up...",
+    description: "Friends are going out for coffee. It's only $6, but it adds up... But your friends have been inviting you less lately.",
     cost: 6,
     emotionLevel: "medium",
     type: "temptation",
+    happinessChange: 5,
+    futureConsequence: "Maintaining friendships can lead to opportunities!",
   },
   {
     title: "Side Hustle Opportunity",
-    description: "A neighbor needs help with yard work this weekend. Easy money!",
+    description: "A neighbor needs help with yard work this weekend. Easy money, but you'll be tired!",
     benefit: 50,
     type: "opportunity",
+    happinessChange: -3,
   },
   {
     title: "Unexpected Car Repair",
     description: "Your car needs a new battery. This can't wait.",
     cost: 150,
     type: "expense",
+    happinessChange: -5,
   },
   {
     title: "New Video Game",
@@ -123,19 +132,24 @@ const DECISIONS: Decision[] = [
     cost: 60,
     emotionLevel: "high",
     type: "temptation",
+    happinessChange: 10,
   },
   {
     title: "Freelance Gig",
-    description: "You can pick up some graphic design work online.",
+    description: "You can pick up some graphic design work online. It'll improve your skills too!",
     benefit: 100,
     type: "opportunity",
+    skillChange: 1,
+    happinessChange: -2,
   },
   {
     title: "Friend's Birthday Gift",
-    description: "Your best friend's birthday is coming up. You want to get them something nice.",
+    description: "Your best friend's birthday is coming up. Skipping it might hurt the friendship.",
     cost: 35,
     emotionLevel: "medium",
     type: "temptation",
+    happinessChange: 7,
+    futureConsequence: "Good friends can help you in tough times!",
   },
   {
     title: "Broken Phone Screen",
@@ -165,16 +179,20 @@ const DECISIONS: Decision[] = [
   },
   {
     title: "Tutoring Opportunity",
-    description: "You can tutor a younger student in your best subject after school.",
+    description: "You can tutor a younger student in your best subject. Builds teaching skills!",
     benefit: 60,
     type: "opportunity",
+    skillChange: 1,
+    happinessChange: 3,
   },
   {
     title: "Concert Tickets",
-    description: "Your favorite artist is coming to town! This is a once-in-a-lifetime chance.",
+    description: "Your favorite artist is coming to town! It's expensive but you'll meet new people.",
     cost: 85,
     emotionLevel: "high",
     type: "temptation",
+    happinessChange: 15,
+    futureConsequence: "Networking at events can lead to opportunities!",
   },
   {
     title: "Bike Tire Puncture",
@@ -191,9 +209,10 @@ const DECISIONS: Decision[] = [
   },
   {
     title: "Pet Sitting Job",
-    description: "Your neighbor is going on vacation and needs someone to watch their dog.",
+    description: "Your neighbor is going on vacation and needs someone to watch their dog. Fun and relaxing!",
     benefit: 75,
     type: "opportunity",
+    happinessChange: 8,
   },
   {
     title: "Laptop Charger Broke",
@@ -203,10 +222,12 @@ const DECISIONS: Decision[] = [
   },
   {
     title: "Weekend Movie Night",
-    description: "Friends are going to the movies and getting dinner. Join them?",
+    description: "Friends are going to the movies and getting dinner. Declining too often strains friendships.",
     cost: 30,
     emotionLevel: "medium",
     type: "temptation",
+    happinessChange: 6,
+    futureConsequence: "Social connections matter for wellbeing!",
   },
   {
     title: "Parking Ticket",
@@ -216,9 +237,10 @@ const DECISIONS: Decision[] = [
   },
   {
     title: "Deliver Food App",
-    description: "You can deliver food in your free time with a delivery app.",
+    description: "You can deliver food in your free time. Good money but exhausting work.",
     benefit: 90,
     type: "opportunity",
+    happinessChange: -5,
   },
   {
     title: "New Clothes",
@@ -235,10 +257,12 @@ const DECISIONS: Decision[] = [
   },
   {
     title: "Gym Membership",
-    description: "Special offer: first month at the gym for a discounted rate!",
+    description: "Special offer: first month at the gym! Good for health and stress relief.",
     cost: 25,
     emotionLevel: "low",
     type: "temptation",
+    happinessChange: 8,
+    futureConsequence: "Staying healthy prevents medical costs!",
   },
   {
     title: "Water Bill Increase",
@@ -292,9 +316,11 @@ const DECISIONS: Decision[] = [
   },
   {
     title: "Photography Gig",
-    description: "Someone needs photos taken for an event. You have a decent camera!",
+    description: "Someone needs photos taken for an event. Great pay and portfolio building!",
     benefit: 120,
     type: "opportunity",
+    skillChange: 2,
+    happinessChange: 5,
   },
   {
     title: "Energy Drink Habit",
@@ -311,9 +337,10 @@ const DECISIONS: Decision[] = [
   },
   {
     title: "House/Yard Work for Relative",
-    description: "A relative will pay you to help clean out their garage.",
+    description: "A relative will pay you to help clean out their garage. Strengthens family bonds!",
     benefit: 55,
     type: "opportunity",
+    happinessChange: 2,
   },
   {
     title: "Premium App Features",
@@ -358,9 +385,12 @@ export default function Home() {
   const [currentDecision, setCurrentDecision] = useState<Decision | null>(null);
   const [balanceChange, setBalanceChange] = useState<number | undefined>(undefined);
   const [showInvestment, setShowInvestment] = useState(false);
+  const [happiness, setHappiness] = useState(50);
+  const [skillLevel, setSkillLevel] = useState(0);
+  const [weeklyIncomeBonus, setWeeklyIncomeBonus] = useState(0);
 
-  const TOTAL_WEEKS = 12;
-  const WEEKLY_INCOME = 600;
+  const TOTAL_WEEKS = 999;
+  const BASE_WEEKLY_INCOME = 600;
 
   const toggleDarkMode = () => {
     setDarkMode(!darkMode);
@@ -383,24 +413,34 @@ export default function Home() {
   };
 
   const nextWeek = () => {
-    if (week >= TOTAL_WEEKS) {
+    if (selectedGoal && balance + savings >= selectedGoal.targetAmount) {
       endGame();
       return;
     }
 
     const totalRecurringExpenses = RECURRING_EXPENSES.reduce((sum, exp) => sum + exp.cost, 0);
-    const netIncome = WEEKLY_INCOME - totalRecurringExpenses;
+    const currentWeeklyIncome = BASE_WEEKLY_INCOME + weeklyIncomeBonus;
+    const netIncome = currentWeeklyIncome - totalRecurringExpenses;
     
     setBalance((prev) => prev + netIncome);
-    setTotalEarned((prev) => prev + WEEKLY_INCOME);
+    setTotalEarned((prev) => prev + currentWeeklyIncome);
     setTotalSpent((prev) => prev + totalRecurringExpenses);
     setBalanceChange(netIncome);
-    setEmotion("neutral");
-    setEmotionMessage(`Earned $${WEEKLY_INCOME}, paid $${totalRecurringExpenses} in bills. Net: $${netIncome}`);
+    
+    const happinessPenalty = Math.floor((50 - happiness) / 20);
+    if (happinessPenalty > 0 && Math.random() < 0.3) {
+      setEmotion("stressed");
+      setEmotionMessage(`Low wellbeing is affecting you. Net income: $${netIncome}`);
+    } else {
+      setEmotion("neutral");
+      setEmotionMessage(`Earned $${currentWeeklyIncome}, paid $${totalRecurringExpenses} in bills. Net: $${netIncome}`);
+    }
 
     setTimeout(() => {
       setBalanceChange(undefined);
-      if (Math.random() > 0.15) {
+      const decisionChance = happiness < 30 ? 0.6 : 0.85;
+      
+      if (Math.random() < decisionChance) {
         presentDecision();
       } else if (week % 4 === 0 && balance > 150) {
         setShowInvestment(true);
@@ -428,10 +468,17 @@ export default function Home() {
         setTotalSpent((prev) => prev + currentDecision.cost!);
         setBalanceChange(-currentDecision.cost);
 
+        if (currentDecision.happinessChange) {
+          setHappiness((prev) => Math.min(100, Math.max(0, prev + currentDecision.happinessChange!)));
+        }
+
         if (currentDecision.type === "temptation") {
           setPoorDecisions((prev) => prev + 1);
-          setEmotion("stressed");
-          setEmotionMessage("That felt good now, but was it worth it?");
+          const msg = currentDecision.futureConsequence 
+            ? `Spent money, but gained happiness. ${currentDecision.futureConsequence}`
+            : "That felt good now, but was it worth it?";
+          setEmotion(currentDecision.happinessChange && currentDecision.happinessChange > 5 ? "happy" : "stressed");
+          setEmotionMessage(msg);
         } else {
           setGoodDecisions((prev) => prev + 1);
           setEmotion("neutral");
@@ -449,9 +496,23 @@ export default function Home() {
       setBalance((prev) => prev + currentDecision.benefit!);
       setTotalEarned((prev) => prev + currentDecision.benefit!);
       setBalanceChange(currentDecision.benefit);
+      
+      if (currentDecision.skillChange) {
+        setSkillLevel((prev) => prev + currentDecision.skillChange!);
+        const newBonus = Math.floor((skillLevel + currentDecision.skillChange!) / 5) * 50;
+        setWeeklyIncomeBonus(newBonus);
+      }
+      
+      if (currentDecision.happinessChange) {
+        setHappiness((prev) => Math.min(100, Math.max(0, prev + currentDecision.happinessChange!)));
+      }
+      
       setGoodDecisions((prev) => prev + 1);
       setEmotion("happy");
-      setEmotionMessage("Great job taking that opportunity!");
+      const msg = currentDecision.skillChange 
+        ? "Great opportunity! You earned money and improved your skills!"
+        : "Great job taking that opportunity!";
+      setEmotionMessage(msg);
     }
 
     setTimeout(() => {
@@ -466,15 +527,27 @@ export default function Home() {
 
     if (currentDecision.type === "temptation") {
       setGoodDecisions((prev) => prev + 1);
-      setEmotion("happy");
-      setEmotionMessage("Smart choice! Your future self will thank you");
+      if (currentDecision.happinessChange && currentDecision.happinessChange > 5) {
+        setHappiness((prev) => Math.max(0, prev - Math.floor(currentDecision.happinessChange! / 2)));
+        setEmotion("neutral");
+        setEmotionMessage("You saved money, but you might be missing out on wellbeing");
+      } else {
+        setEmotion("happy");
+        setEmotionMessage("Smart choice! Your future self will thank you");
+      }
     } else if (currentDecision.type === "opportunity") {
-      setEmotion("neutral");
-      setEmotionMessage("That's okay, other opportunities will come");
+      if (currentDecision.skillChange) {
+        setEmotion("stressed");
+        setEmotionMessage("You passed on a chance to earn AND build skills...");
+      } else {
+        setEmotion("neutral");
+        setEmotionMessage("That's okay, other opportunities will come");
+      }
     } else {
       setPoorDecisions((prev) => prev + 1);
       setEmotion("stressed");
       setEmotionMessage("Ignoring problems can make them worse...");
+      setHappiness((prev) => Math.max(0, prev - 3));
     }
 
     setTimeout(() => {
@@ -525,6 +598,9 @@ export default function Home() {
     setCurrentDecision(null);
     setBalanceChange(undefined);
     setShowInvestment(false);
+    setHappiness(50);
+    setSkillLevel(0);
+    setWeeklyIncomeBonus(0);
   };
 
   const getLessons = () => {
@@ -580,8 +656,8 @@ export default function Home() {
                 <p className="text-muted-foreground mb-6">
                   Learn to budget, save, and invest while working toward your
                   dreams. You'll earn $600/week, but after paying for rent, food,
-                  phone, and transportation, you only have $40 left. Can you handle
-                  unexpected expenses and resist temptations to reach your goal?
+                  phone, and transportation, you only have $40 left. Balance money,
+                  happiness, and skill-building - each choice has tradeoffs!
                 </p>
                 <div className="space-y-3 text-left max-w-md mx-auto mb-6">
                   <div className="flex items-start gap-3">
@@ -603,7 +679,7 @@ export default function Home() {
                       3
                     </div>
                     <p className="text-sm">
-                      See if you can reach your goal in 12 weeks!
+                      Reach your goal by balancing finances and wellbeing!
                     </p>
                   </div>
                 </div>
@@ -664,13 +740,10 @@ export default function Home() {
                   change={balanceChange}
                   label="Available Money"
                 />
-                <GameStats
-                  week={week}
-                  totalWeeks={TOTAL_WEEKS}
-                  totalEarned={totalEarned}
-                  totalSpent={totalSpent}
-                  decisionsGood={goodDecisions}
-                  decisionsRegret={poorDecisions}
+                <WellbeingMeters
+                  happiness={happiness}
+                  skillLevel={skillLevel}
+                  incomeBonus={weeklyIncomeBonus}
                 />
               </div>
 
@@ -678,6 +751,15 @@ export default function Home() {
                 current={balance + savings}
                 target={selectedGoal.targetAmount}
                 goalName={selectedGoal.title}
+              />
+
+              <GameStats
+                week={week}
+                totalWeeks={TOTAL_WEEKS}
+                totalEarned={totalEarned}
+                totalSpent={totalSpent}
+                decisionsGood={goodDecisions}
+                decisionsRegret={poorDecisions}
               />
 
               <EmotionIndicator emotion={emotion} message={emotionMessage} />
